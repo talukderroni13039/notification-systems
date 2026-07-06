@@ -1,0 +1,26 @@
+<div class="toasts" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.key) {
+    <div
+      class="toast"
+      [class.leaving]="toast.leaving"
+      (click)="openNotifications(toast)"
+      role="status"
+    >
+      <span class="toast-icon" aria-hidden="true">
+        {{ icons[toast.notification.type] }}
+      </span>
+      <div class="toast-body">
+        <strong class="toast-title">{{ toast.notification.title }}</strong>
+        <span class="toast-message">{{ toast.notification.message }}</span>
+      </div>
+      <button
+        type="button"
+        class="toast-close"
+        (click)="dismiss($event, toast)"
+        aria-label="Dismiss notification"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>

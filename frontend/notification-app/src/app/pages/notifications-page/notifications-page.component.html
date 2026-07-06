@@ -1,0 +1,80 @@
+<section class="notifications-page">
+  <header class="page-header">
+    <div>
+      <h1>Notifications</h1>
+      <p class="subtitle">
+        {{ store.totalCount() }} total · {{ store.unreadCount() }} unread
+      </p>
+    </div>
+    @if (store.unreadCount() > 0) {
+      <button type="button" class="mark-all" (click)="store.markAllRead()">
+        Mark all as read
+      </button>
+    }
+  </header>
+
+  <nav class="tabs" aria-label="Filter notifications">
+    <button
+      type="button"
+      class="tab"
+      [class.active]="store.filter() === 'all'"
+      (click)="setFilter('all')"
+    >
+      All
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [class.active]="store.filter() === 'unread'"
+      (click)="setFilter('unread')"
+    >
+      Unread
+      @if (store.unreadCount() > 0) {
+        <span class="tab-count">{{ store.unreadCount() }}</span>
+      }
+    </button>
+  </nav>
+
+  <div class="card list-card">
+    @if (showSkeletons()) {
+      @for (row of skeletonRows; track row) {
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-avatar"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton skeleton-line" style="width: 40%"></div>
+            <div class="skeleton skeleton-line" style="width: 75%"></div>
+          </div>
+        </div>
+      }
+    } @else if (store.notifications().length === 0) {
+      <div class="empty">
+        <span class="empty-emoji" aria-hidden="true">
+          {{ store.filter() === 'unread' ? '🎉' : '🔕' }}
+        </span>
+        <p class="empty-title">
+          {{ store.filter() === 'unread' ? 'No unread notifications' : 'Nothing here yet' }}
+        </p>
+        <p class="empty-hint">Place an order to see real-time notifications arrive.</p>
+      </div>
+    } @else {
+      @for (notification of store.notifications(); track notification.id) {
+        <app-notification-item
+          [notification]="notification"
+          (picked)="onPicked($event)"
+          (removed)="onRemoved($event)"
+        />
+      }
+    }
+  </div>
+
+  @if (store.hasMore() && !showSkeletons()) {
+    <button
+      type="button"
+      class="load-more"
+      (click)="loadMore()"
+      [disabled]="store.loadingMore()"
+    >
+      {{ store.loadingMore() ? 'Loading…' : 'Load more' }}
+    </button>
+  }
+</section>

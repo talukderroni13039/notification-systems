@@ -1,0 +1,67 @@
+<section class="order-layout">
+  <div class="intro">
+    <h1>Place an order,<br />watch it arrive. <span class="intro-accent">Instantly.</span></h1>
+    <p>
+      Every order fires a notification that is pushed over WebSocket to
+      <strong>{{ users.selectedUser().name }}</strong> — open this app in a second tab and watch
+      the bell light up in both, with no refresh.
+    </p>
+    <button
+      type="button"
+      class="test-button"
+      (click)="sendTestNotification()"
+      [disabled]="sendingTest()"
+    >
+      {{ sendingTest() ? 'Sending…' : '✨ Send test notification' }}
+    </button>
+  </div>
+
+  <div class="card order-card">
+    <h2>New order</h2>
+
+    <label class="field">
+      <span class="field-label">Product</span>
+      <select [value]="selectedProduct().name" (change)="onProductChange($event)">
+        @for (product of products; track product.name) {
+          <option [value]="product.name">
+            {{ product.emoji }} {{ product.name }} — ${{ product.price.toFixed(2) }}
+          </option>
+        }
+      </select>
+    </label>
+
+    <div class="field">
+      <span class="field-label">Quantity</span>
+      <div class="stepper">
+        <button type="button" (click)="step(-1)" [disabled]="quantity() <= 1" aria-label="Decrease quantity">−</button>
+        <span class="stepper-value">{{ quantity() }}</span>
+        <button type="button" (click)="step(1)" [disabled]="quantity() >= 99" aria-label="Increase quantity">+</button>
+      </div>
+    </div>
+
+    <div class="total-row">
+      <span>Total</span>
+      <span class="total-amount">${{ total().toFixed(2) }}</span>
+    </div>
+
+    <button type="button" class="place-button" (click)="placeOrder()" [disabled]="placing()">
+      @if (placing()) {
+        <span class="spinner" aria-hidden="true"></span> Placing order…
+      } @else {
+        Place Order
+      }
+    </button>
+
+    @if (lastOrder(); as order) {
+      <div class="result success" role="status">
+        ✅ Order placed! <strong>{{ order.productName }}</strong> (x{{ order.quantity }}) —
+        ${{ order.totalAmount.toFixed(2) }}. Check the bell!
+      </div>
+    }
+    @if (orderError()) {
+      <div class="result error" role="alert">
+        ⚠️ Could not place the order. Is the API running on port 5000?
+      </div>
+    }
+  </div>
+</section>

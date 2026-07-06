@@ -1,0 +1,45 @@
+<div class="panel" role="dialog" aria-label="Notifications">
+  <header class="panel-header">
+    <div class="panel-heading">
+      <h3>Notifications</h3>
+      @if (store.unreadCount() > 0) {
+        <span class="unread-chip">{{ store.unreadCount() }} new</span>
+      }
+    </div>
+    @if (store.unreadCount() > 0) {
+      <button type="button" class="mark-all" (click)="markAllRead()">Mark all as read</button>
+    }
+  </header>
+
+  <div class="panel-list">
+    @if (showSkeletons()) {
+      @for (row of skeletonRows; track row) {
+        <div class="skeleton-row">
+          <div class="skeleton skeleton-avatar"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton skeleton-line" style="width: 55%"></div>
+            <div class="skeleton skeleton-line" style="width: 85%"></div>
+          </div>
+        </div>
+      }
+    } @else if (store.notifications().length === 0) {
+      <div class="empty">
+        <span class="empty-emoji" aria-hidden="true">🔕</span>
+        <p class="empty-title">You're all caught up</p>
+        <p class="empty-hint">New notifications will appear here in real time.</p>
+      </div>
+    } @else {
+      @for (notification of store.notifications(); track notification.id) {
+        <app-notification-item
+          [notification]="notification"
+          (picked)="onPicked($event)"
+          (removed)="onRemoved($event)"
+        />
+      }
+    }
+  </div>
+
+  <footer class="panel-footer">
+    <a href="/notifications" (click)="viewAll($event)">View all</a>
+  </footer>
+</div>

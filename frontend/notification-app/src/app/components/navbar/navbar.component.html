@@ -1,0 +1,31 @@
+<header class="navbar">
+  <a routerLink="/" class="brand">
+    <span class="brand-mark">📦</span>
+    OrderHub
+  </a>
+
+  <div class="navbar-right">
+    <span
+      class="status-dot"
+      [class.connected]="connectionState() === 'connected'"
+      [class.connecting]="connectionState() === 'connecting'"
+      [title]="connectionLabels[connectionState()]"
+      [attr.aria-label]="connectionLabels[connectionState()]"
+    ></span>
+
+    <label class="user-switcher">
+      <span class="user-avatar">{{ users.selectedUser().name.charAt(0) }}</span>
+      <select
+        [value]="users.selectedUser().id"
+        (change)="onUserChange($event)"
+        aria-label="Switch demo user"
+      >
+        @for (user of users.users; track user.id) {
+          <option [value]="user.id">{{ user.name }}</option>
+        }
+      </select>
+    </label>
+
+    <app-bell />
+  </div>
+</header>

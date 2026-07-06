@@ -1,0 +1,32 @@
+<article
+  class="item"
+  [class.unread]="!notification.isRead"
+  (click)="picked.emit(notification)"
+  (keydown.enter)="picked.emit(notification)"
+  tabindex="0"
+  role="button"
+  [attr.aria-label]="notification.title"
+>
+  <span class="item-icon" aria-hidden="true">{{ icons[notification.type] }}</span>
+
+  <div class="item-body">
+    <div class="item-top">
+      <h4 class="item-title">{{ notification.title }}</h4>
+      @if (!notification.isRead) {
+        <span class="unread-dot" title="Unread"></span>
+      }
+    </div>
+    <p class="item-message">{{ notification.message }}</p>
+    <time class="item-time">{{ notification.createdAt | timeAgo: clock.now() }}</time>
+  </div>
+
+  <button
+    type="button"
+    class="item-delete"
+    (click)="onDelete($event)"
+    aria-label="Delete notification"
+    title="Delete"
+  >
+    ×
+  </button>
+</article>
